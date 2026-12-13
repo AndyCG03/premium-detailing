@@ -14,6 +14,7 @@ const input = "h-12 w-full rounded-lg border border-chrome-300/20 bg-navy-900 px
 // Tipo de vehículo de cada tamaño de PAINT_SIZES (la base de datos solo distingue 4)
 const SIZE_TYPE: VehicleType[] = ["sedan", "suv", "suv", "truck", "van"];
 const TYPE_SIZE: Record<VehicleType, number> = { sedan: 0, suv: 1, truck: 3, van: 4 };
+const OTHER = PAINT_SIZES.length; // "Otro": el cliente escribe qué carro es y el precio se cotiza
 const ADVICE = L("Aún no sé, quiero asesoría", "Not sure yet, I'd like advice");
 const ONLY_EXTRAS = L("Solo los extras elegidos", "Only the selected add-ons");
 /** Código postal escrito en la dirección; la base exige 5 dígitos, así que sin él va "00000". */
@@ -34,21 +35,23 @@ export function BookingWizard() {
   const [month, setMonth] = useState(() => { const d = new Date(); d.setDate(1); return d; });
   const [serviceId, setServiceId] = useState("");
   const [size, setSize] = useState<number | null>(null);
+  const [otherCar, setOtherCar] = useState("");
   const [sent, setSent] = useState("");
   const [saveError, setSaveError] = useState(false);
 
   useEffect(() => {
     if (!bookingOpen) return;
-    setSent(""); setSaveError(false); setSlot(null); setDay(null);
+    setSent(""); setSaveError(false); setSlot(null); setDay(null); setOtherCar("");
     // Se marca lo que el cliente ya eligió en la página; si no eligió, tiene que hacerlo aquí
     setServiceId(preset.planId ?? (preset.addonIds?.length ? "extras" : ""));
     setSize(preset.size ?? (preset.planId ? TYPE_SIZE[vehicle] : null));
   }, [bookingOpen, preset]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const type: VehicleType = SIZE_TYPE[size ?? 0];
+  const isOther = size === OTHER;
+  const type: VehicleType = SIZE_TYPE[size ?? 0] ?? "sedan"; // la base solo admite 4 tipos; con "Otro" vale lo escrito
   const groups: { label: L; items: { id: string; name: L; price: number; durationMin?: number }[] }[] = [
     { label: L("Paquetes", "Packages"), items: PLANS.map((p) => ({ id: p.id, name: L(p.name, p.name), price: p.promo?.[type] ?? p.prices[type], durationMin: p.durationMin })) },
-    { label: L("Ceramic coating y brillo", "Ceramic coating & gloss"), items: PAINT_SERVICES.map((p) => ({ id: p.id, name: p.name, price: p.prices[size ?? 0] })) },
+    { label: L("Ceramic coating y brillo", "Ceramic coating & gloss"), items: PAINT_SERVICES.map((p) => ({ id: p.id, name: p.name, price: p.prices[size ?? 0] ?? 0 })) },
     { label: L("Otros", "Other"), items: [
       { id: MAINTENANCE.id, name: L(MAINTENANCE.name, MAINTENANCE.name), price: MAINTENANCE.prices[type], durationMin: MAINTENANCE.durationMin },
       { id: "membership", name: MEMBERSHIP.name, price: MEMBERSHIP.prices[type], durationMin: MAINTENANCE.durationMin },
@@ -60,7 +63,8 @@ export function BookingWizard() {
   const service = groups.flatMap((g) => g.items).find((i) => i.id === serviceId);
   const extras = [...ADDONS, ...SPECIALS].filter((a) => preset.addonIds?.includes(a.id));
   const duration = (service?.durationMin ?? PLANS[0].durationMin) + extras.reduce((s, a) => s + a.durationMin, 0);
-  const subtotal = (service?.price ?? 0) + extras.reduce((s, a) => s + a.price, 0);
+  const subtotal = isOther ? 0 : (service?.price ?? 0) + extras.reduce((s, a) => s + a.price, 0);
+  const carName = (es: boolean) => (isOther ? otherCar.trim() : size === null ? "" : es ? PAINT_SIZES[size].es : tr(PAINT_SIZES[size]));
 
   useEffect(() => {
     if (!day) return;
@@ -68,7 +72,7 @@ export function BookingWizard() {
     getSlots(settings, day, duration).then(setSlots).catch(() => setSlots([]));
   }, [day, duration, settings]);
 
-  const complete = name.trim().length > 1 && address.trim().length > 5 && !!service && size !== null && !!slot;
+  const complete = name.trim().length > 1 && address.trim().length > 5 && !!service && size !== null && (!isOther || otherCar.trim().length > 1) && !!slot;
   const time = (d: Date) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   const message = complete ? [
     tr(BUSINESS.whatsappText),
@@ -77,7 +81,7 @@ export function BookingWizard() {
     `${tr("Fecha", "Date")}: ${slot.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}`,
     `${tr("Hora", "Time")}: ${time(slot)}`,
     `${tr("Servicio", "Service")}: ${tr(service.name)}`,
-    `${tr("Vehículo", "Vehicle")}: ${tr(PAINT_SIZES[size])}`,
+    `${tr("Vehículo", "Vehicle")}: ${carName(false)}`,
     ...(extras.length ? [`${tr("Extras", "Add-ons")}: ${extras.map((e) => tr(e.name)).join(", ")}`] : []),
     ...(subtotal ? [`${tr("Precio estimado", "Estimated price")}: ${tr("desde", "from")} ${money(subtotal)}`] : []),
   ].join("\n") : "";
@@ -89,12 +93,12 @@ export function BookingWizard() {
     createBooking({
       startsAt: slot.toISOString(),
       endsAt: new Date(slot.getTime() + duration * 60_000).toISOString(),
-      vehicleType: type, vehicle: { make: PAINT_SIZES[size].es, model: "", year: "" },
+      vehicleType: type, vehicle: { make: isOther ? `Otro: ${carName(true)}` : carName(true), model: "", year: "" },
       planId: service.id, planName: service.name.es,
       addons: extras.map((e) => ({ id: e.id, name: e.name.es, price: e.price })), // el backoffice se muestra en español
       condition: "normal", address: address.trim(), zip: zipFrom(address.trim()),
       customer: { name: name.trim(), phone: "Por WhatsApp", email: "", smsOptIn: false },
-      notes: "Solicitud enviada por WhatsApp desde el sitio.", subtotal, depositAmount: 0,
+      notes: `Solicitud enviada por WhatsApp desde el sitio.${isOther ? " Precio por cotizar." : ""}`, subtotal, depositAmount: 0,
     }).catch(() => setSaveError(true));
   }
 
@@ -136,8 +140,14 @@ export function BookingWizard() {
                     <select className={input} value={size ?? ""} onChange={(e) => setSize(Number(e.target.value))}>
                       <option value="" disabled>{tr("Elige el tipo de carro", "Pick your vehicle type")}</option>
                       {PAINT_SIZES.map((label, i) => <option key={label.en} value={i}>{tr(label)}</option>)}
+                      <option value={OTHER}>{tr("Otro", "Other")}</option>
                     </select>
                   </Field>
+                  {isOther && (
+                    <Field label={tr("¿Qué carro es?", "What vehicle is it?")}>
+                      <input className={input} maxLength={60} placeholder={tr("Ej. moto, RV, bote, carro clásico", "E.g. motorcycle, RV, boat, classic car")} value={otherCar} onChange={(e) => setOtherCar(e.target.value)} />
+                    </Field>
+                  )}
                   <div>
                     <p className="mb-1.5 text-sm font-medium text-chrome-300">{tr("Fecha", "Date")}</p>
                     <Calendar month={month} setMonth={setMonth} selected={day} onSelect={setDay} isOpen={(d) => dayOpen(settings, d)} />
@@ -167,8 +177,8 @@ export function BookingWizard() {
             {!sent && (
               <div className="flex items-center justify-between gap-4 border-t border-chrome-300/10 bg-navy-950/60 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
                 <div>
-                  <p className="text-xs text-chrome-500">{tr("Desde", "From")}</p>
-                  <p className="font-display text-2xl font-bold">{from}</p>
+                  <p className="text-xs text-chrome-500">{isOther ? tr("Precio", "Price") : tr("Desde", "From")}</p>
+                  <p className="font-display text-2xl font-bold">{isOther ? tr("A cotizar", "Quote") : from}</p>
                 </div>
                 {complete ? (
                   <a href={waHref(message)} target="_blank" rel="noreferrer" onClick={send} className={action}><MessageCircle size={18} />{tr("Enviar por WhatsApp", "Send on WhatsApp")}</a>

@@ -61,6 +61,9 @@ function Login({ onIn }: { onIn: () => void }) {
 /** Dirección con código postal, sin repetirlo ni mostrar el "00000" de las reservas que no lo traen. */
 const fullAddress = (b: { address: string; zip: string }) => (b.zip === "00000" || b.address.includes(b.zip) ? b.address : `${b.address}, ${b.zip}`);
 
+const vehicleLabel = (b: { vehicleType: string; vehicle: { make: string } }) =>
+  b.vehicle.make.startsWith("Otro: ") ? b.vehicle.make : VEHICLES.find((v) => v.id === b.vehicleType)?.short.es;
+
 export function AdminApp() {
   const { state, setState } = useAuth();
   const nav = useNavigate();
@@ -150,7 +153,7 @@ function BookingCard({ b, onChange }: { b: Booking; onChange?: () => void }) {
       <button className="flex w-full items-start justify-between gap-3 text-left" onClick={() => setOpen(!open)}>
         <div>
           <p className="font-semibold">{s.toLocaleDateString("es-US", { weekday: "short", day: "numeric", month: "short" })} · {s.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</p>
-          <p className="text-sm text-chrome-300">{b.planName} · {VEHICLES.find((v) => v.id === b.vehicleType)?.short.es} · {b.customer.name}</p>
+          <p className="text-sm text-chrome-300">{b.planName} · {vehicleLabel(b)} · {b.customer.name}</p>
         </div>
         <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_COLOR[b.status]}`}>{STATUS_LABEL[b.status]}</span>
       </button>
@@ -210,7 +213,7 @@ function BookingsList() {
   const rows = useMemo(() => list.filter((b) => (!st || b.status === st) && (!q || JSON.stringify(b).toLowerCase().includes(q.toLowerCase()))).reverse(), [list, q, st]);
   const csv = () => {
     const head = "fecha,cliente,telefono,email,servicio,vehiculo,direccion,zip,total,estado";
-    const body = rows.map((b) => [b.startsAt, b.customer.name, b.customer.phone, b.customer.email, b.planName, b.vehicleType, b.address, b.zip, b.subtotal, b.status].map((x) => `"${String(x).replace(/"/g, '""')}"`).join(","));
+    const body = rows.map((b) => [b.startsAt, b.customer.name, b.customer.phone, b.customer.email, b.planName, b.vehicle.make.startsWith("Otro: ") ? b.vehicle.make : b.vehicleType, b.address, b.zip, b.subtotal, b.status].map((x) => `"${String(x).replace(/"/g, '""')}"`).join(","));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([[head, ...body].join("\n")], { type: "text/csv" })); a.download = "reservas.csv"; a.click();
   };
   return (
