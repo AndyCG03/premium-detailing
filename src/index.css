@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+/* Tokens — ver STYLES.md */
+@theme {
+  --color-navy-950: #050b16;
+  --color-navy-900: #0a1628;
+  --color-navy-800: #10213a;
+  --color-navy-700: #1a3150;
+  --color-sky-300: #7dd3fc;
+  --color-sky-400: #38bdf8;
+  --color-sky-500: #0ea5e9;
+  --color-sky-600: #0284c7;
+  --color-electric: #1e7bff;
+  --color-chrome-100: #f1f4f8;
+  --color-chrome-300: #c0c7d0;
+  --color-chrome-500: #8a94a3;
+  --color-steel-600: #4b5563;
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  --ease-premium: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+body {
+  background: var(--color-navy-950);
+  color: var(--color-chrome-100);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--color-sky-400); color: var(--color-navy-950); }
+:focus-visible { outline: 2px solid var(--color-sky-300); outline-offset: 2px; border-radius: 4px; }
+
+@layer components {
+  .container-p { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 20px; }
+  @media (min-width: 768px) { .container-p { padding-inline: 32px; } }
+
+  .section { padding-block: 64px; }
+  @media (min-width: 1024px) { .section { padding-block: 112px; } }
+
+  .eyebrow {
+    font-family: var(--font-display); font-weight: 600; font-size: 13px;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--color-sky-300);
+  }
+  .h-display {
+    font-family: var(--font-display); font-weight: 800; text-transform: uppercase;
+    line-height: .95; letter-spacing: .01em;
+  }
+  .card {
+    background: var(--color-navy-800);
+    border: 1px solid color-mix(in oklab, var(--color-chrome-300) 14%, transparent);
+    border-radius: 14px;
+  }
+  .cut { clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+  .metal-text {
+    background: linear-gradient(180deg, #ffffff 0%, #c0c7d0 55%, #f1f4f8 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .glow { box-shadow: 0 0 0 1px rgb(56 189 248 / .7), 0 12px 32px -14px rgb(56 189 248 / .45); }
+  .noise::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .05;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence baseFrequency='.9'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");
+  }
+  .hex-grid {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='97'><path d='M28 0l28 16v32L28 64 0 48V16zM28 64v33' fill='none' stroke='%23C0C7D0' stroke-opacity='.06'/></svg>");
+  }
+}
+
+/* Shine sweep — efecto firma (botones y cards destacadas).
+   Banda suave de luz que cruza cada 7 s; en hover cruza al instante. */
+.shine { position: relative; overflow: hidden; isolation: isolate; }
+.shine::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 100%;
+  background: linear-gradient(105deg,
+    transparent 30%, rgb(255 255 255 / .08) 42%, rgb(255 255 255 / .45) 50%,
+    rgb(255 255 255 / .08) 58%, transparent 70%);
+  transform: translateX(-110%); animation: sweep 7s cubic-bezier(.4, 0, .2, 1) infinite;
+  z-index: 1; pointer-events: none;
+}
+.shine:hover::after { animation: sweep-once .9s cubic-bezier(.4, 0, .2, 1); }
+@keyframes sweep { 0%, 78% { transform: translateX(-110%); } 100% { transform: translateX(110%); } }
+@keyframes sweep-once { from { transform: translateX(-110%); } to { transform: translateX(110%); } }
+
+/* Glint cromado recortado a la silueta del emblema (máscara = el propio PNG) */
+.emblem-glint {
+  position: absolute; inset: 0; pointer-events: none;
+  -webkit-mask: url("/assets/logos/emblem.png") center / contain no-repeat;
+  mask: url("/assets/logos/emblem.png") center / contain no-repeat;
+  background: linear-gradient(115deg,
+    transparent 35%, rgb(255 255 255 / 0) 40%, rgb(255 255 255 / .55) 48%,
+    rgb(190 230 255 / .85) 50%, rgb(255 255 255 / .55) 52%, transparent 62%);
+  background-size: 250% 100%; background-repeat: no-repeat;
+  mix-blend-mode: overlay;
+  animation: glint 6s cubic-bezier(.45, 0, .2, 1) 1.2s infinite;
+}
+@keyframes glint { 0% { background-position: 130% 0; } 35%, 100% { background-position: -30% 0; } }
+
+
+@keyframes marquee { to { transform: translateX(-50%); } }
+.marquee { animation: marquee 50s linear infinite; }
+.marquee:hover, .marquee:active { animation-play-state: paused; }
+
+/* Mapa de Google en tono oscuro de marca */
+.map-dark { filter: invert(.88) hue-rotate(180deg) saturate(.9) brightness(1.08) contrast(.92); }
+
+@keyframes pulse-ring { 0% { transform: scale(.6); opacity: .8 } 100% { transform: scale(2.4); opacity: 0 } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- Fondo ambiental ---------- */
+.ambient-orb {
+  position: absolute; border-radius: 9999px; will-change: transform;
+  width: 70vmax; height: 70vmax;
+}
+.ambient-orb--a { top: -25vmax; left: -20vmax; background: radial-gradient(closest-side, rgb(30 123 255 / .16), transparent 70%); animation: drift-a 38s ease-in-out infinite alternate; }
+.ambient-orb--b { top: 30vh; right: -30vmax; background: radial-gradient(closest-side, rgb(56 189 248 / .10), transparent 70%); animation: drift-b 46s ease-in-out infinite alternate; }
+.ambient-orb--c { bottom: -35vmax; left: 10vw; background: radial-gradient(closest-side, rgb(125 211 252 / .07), transparent 70%); animation: drift-c 54s ease-in-out infinite alternate; }
+@keyframes drift-a { to { transform: translate3d(18vw, 22vh, 0) scale(1.1); } }
+@keyframes drift-b { to { transform: translate3d(-22vw, -18vh, 0) scale(.92); } }
+@keyframes drift-c { to { transform: translate3d(16vw, -24vh, 0) scale(1.08); } }
+
+/* ---------- Pantalla de carga (el HTML vive en index.html) ---------- */
+#boot.boot-out { opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s .6s; }
