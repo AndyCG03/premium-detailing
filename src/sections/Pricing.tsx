@@ -161,7 +161,7 @@ export function PaintPricing() {
   return (
     <section id="ceramic" className="section pt-0">
       <div className="container-p">
-        <SectionHead eyebrow={tr("Protección de pintura", "Paint protection")} title={tr("Ceramic coating y brillo", "Ceramic coating & gloss")}
+        <SectionHead eyebrow={tr("Protección de pintura", "Paint protection")} title={tr("Ceramic coating y corrección de pinturas", "Ceramic coating & paint correction")}
           sub={tr("Elige el tamaño de tu vehículo para ver el precio.", "Pick your vehicle size to see the price.")} />
         <div role="radiogroup" aria-label={tr("Tamaño del vehículo", "Vehicle size")} className="mb-8 flex flex-wrap gap-2">
           {PAINT_SIZES.map((label, i) => (
@@ -176,7 +176,7 @@ export function PaintPricing() {
                 <p className="eyebrow min-h-5">{p.featured ? tr("Recomendado", "Recommended") : null}</p>
                 <h3 className="mt-2 font-display text-2xl font-bold uppercase">{tr(p.name)}</h3>
                 <p className="mt-2 text-sm text-chrome-500">{tr(p.tagline)}</p>
-                <p className="mt-4 font-display text-5xl font-extrabold tabular-nums text-sky-300">{money(p.prices[size])}</p>
+                <p className="mt-4 font-display text-5xl font-extrabold tabular-nums text-sky-300">{p.ranges?.[size] ?? (p.prices[size] == null ? tr("A cotizar", "Quote") : money(p.prices[size]))}</p>
                 <ul className="mt-5 flex-1 space-y-2.5 text-[15px] text-chrome-300">
                   {p.includes.map((it) => <li key={it.en} className="flex gap-2"><Check size={18} className="mt-0.5 shrink-0 text-sky-400" />{tr(it)}</li>)}
                 </ul>
@@ -322,10 +322,10 @@ export function Fleet() {
 export function CommercialPricing() {
   const { tr } = useLang();
   return (
-    <section id="camiones-trailers" className="section pt-0">
+    <section id="camiones-trailers" className="section border-t border-chrome-300/15">
       <div className="container-p">
         <SectionHead eyebrow={tr("Vehículos comerciales", "Commercial vehicles")}
-          title={tr("Camiones y trailers", "Trucks & trailers")}
+          title={tr("Detailing camiones y trailers", "Truck & trailer detailing")}
           sub={tr("Planes para camiones comerciales y remolques. Elige tu servicio y coordinamos la visita contigo.", "Plans for commercial trucks and trailers. Choose your service and we'll coordinate your visit.")} />
         {(["truck", "trailer"] as const).map((category) => (
           <div key={category} className="mt-8">
