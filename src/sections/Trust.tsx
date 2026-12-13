@@ -1,3 +1,4 @@
+import { PLANS, money } from "../data/services";
 import { useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import { CalendarCheck, Car, CheckCircle2, ClipboardCheck, Loader2, MapPin, Plus, ShieldCheck, Sparkles, Star, XCircle } from "lucide-react";
@@ -199,7 +200,7 @@ export function FinalCTA() {
       <div className="container-p">
         <div className="noise relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-600 via-electric to-navy-800 p-8 text-center sm:p-14">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,.25),transparent_45%)]" />
-          <h2 className="h-display relative mt-4 text-[44px] text-white sm:text-[64px] lg:text-[80px]">{tr("Reserva tu detailing", "Book your detailing")}<br /><span className="text-sky-200">{tr("Desde $149", "Starting at $149")}</span></h2>
+          <h2 className="h-display relative mt-4 text-[44px] text-white sm:text-[64px] lg:text-[80px]">{tr("Reserva tu detailing", "Book your detailing")}<br /><span className="text-sky-200">{tr("Desde", "Starting at")} {money(Math.min(...PLANS.flatMap((p) => Object.values(p.prices))))}</span></h2>
           <p className="relative mx-auto mt-4 max-w-lg text-white/85">{tr("Elige tu horario en línea o llámanos. Llegamos a ti con todo lo necesario.", "Pick a time online or give us a call. We show up with everything needed.")}</p>
           <div className="relative mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <BookButton size="lg" className="!bg-white !text-navy-950">{tr("Reservar ahora", "Book now")}</BookButton>

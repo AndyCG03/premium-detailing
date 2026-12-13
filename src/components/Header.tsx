@@ -9,11 +9,11 @@ import { L, LangSwitch, homePath, useLang } from "../i18n";
 import { pageFor } from "../seo/pages";
 
 const NAV: [L, string][] = [
-  [L("Resultados", "Results"), "#resultados"],
   [L("Precios", "Pricing"), "#precios"],
   [L("Membresía", "Membership"), "#membresia"],
   [L("Camiones", "Trucks"), "#camiones-trailers"],
   [L("Flotas", "Fleets"), "#flotas"],
+  [L("Resultados", "Results"), "#resultados"],
   [L("Reseñas", "Reviews"), "#resenas"],
   [L("Preguntas", "FAQ"), "#faq"],
 ];

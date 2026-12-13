@@ -3,6 +3,9 @@ import { PLANS, type Plan, type VehicleType } from "../data/services";
 import { DEFAULT_SETTINGS, getSettings } from "./repo";
 import type { Settings } from "./types";
 
+/** Lo que el cliente ya eligió en la página; `size` es el índice en PAINT_SIZES. */
+export type BookingPreset = { planId?: string; addonIds?: string[]; size?: number };
+
 type Ctx = {
   vehicle: VehicleType;
   setVehicle: (v: VehicleType) => void;
@@ -10,9 +13,9 @@ type Ctx = {
   reloadSettings: () => Promise<void>;
   plans: Plan[];
   bookingOpen: boolean;
-  openBooking: (preset?: { planId?: string; addonIds?: string[] }) => void;
+  openBooking: (preset?: BookingPreset) => void;
   closeBooking: () => void;
-  preset: { planId?: string; addonIds?: string[] };
+  preset: BookingPreset;
 };
 
 const AppCtx = createContext<Ctx | null>(null);
@@ -21,7 +24,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [vehicle, setVehicle] = useState<VehicleType>("sedan");
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [bookingOpen, setBookingOpen] = useState(false);
-  const [preset, setPreset] = useState<Ctx["preset"]>({});
+  const [preset, setPreset] = useState<BookingPreset>({});
 
   const reloadSettings = async () => setSettings(await getSettings());
   useEffect(() => { void reloadSettings(); }, []);

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { MapPin, Navigation } from "lucide-react";
 import { Hero, PromoBanner } from "../sections/Hero";
 import { Results, TrustBar } from "../sections/Results";
-import { Compare, Fleet, Membership, Pricing } from "../sections/Pricing";
+import { Compare, Fleet, Membership, PaintPricing, Pricing } from "../sections/Pricing";
 import { FAQ, FinalCTA, Guarantee, Process, Reviews, ServiceArea } from "../sections/Trust";
 import { Reveal, SectionHead } from "../components/ui";
 import { useLang } from "../i18n";
@@ -26,7 +26,10 @@ export function CityPage({ page }: { page: PageDef }) {
     <>
       <Hero h1={page.h1} subtitle={c.note[lang]} />
       <PromoBanner />
-      <TrustBar />
+      <Pricing />
+      <Compare />
+      <PaintPricing />
+      <Membership />
       <section className="section pb-0">
         <div className="container-p">
           <SectionHead eyebrow={`${c.name}, TX`} title={<>{tr("Dónde trabajamos en", "Where we work in")} <span className="text-sky-400">{c.name}</span></>}
@@ -46,12 +49,10 @@ export function CityPage({ page }: { page: PageDef }) {
           </div>
         </div>
       </section>
-      <Results />
-      <Pricing />
-      <Compare />
-      <Membership />
       <Process />
       <Fleet />
+      <TrustBar />
+      <Results />
       <Reviews />
       <Guarantee />
       <ServiceArea initialZip={c.zips[0]} />

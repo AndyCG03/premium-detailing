@@ -116,9 +116,13 @@ export const ADDONS: Addon[] = [
   { id: "pet-hair", name: L("Remoción de pelo de mascota", "Pet hair removal"), price: 50, range: "$50–$100", durationMin: 45 },
   { id: "odor", name: L("Tratamiento de olor", "Odor treatment"), price: 50, durationMin: 30 },
   { id: "engine", name: L("Engine Bay", "Engine bay"), price: 60, durationMin: 30 },
-  { id: "headlights", name: L("Restauración de faros", "Headlight restoration"), price: 80, durationMin: 45 },
-  { id: "clay", name: L("Clay Bar", "Clay bar"), price: 50, durationMin: 30 },
-  { id: "ceramic", name: L("Protección cerámica en spray", "Spray ceramic protection"), price: 75, durationMin: 30 },
+  { id: "headlights", name: L("Pulido de faros (par)", "Headlight polishing (pair)"), price: 75, range: "$75–$100", durationMin: 45 },
+  { id: "water-spots", name: L("Eliminación de manchas de agua", "Water spot removal"), price: 75, range: "$75–$150", durationMin: 45 },
+  { id: "glass-polish", name: L("Pulido de cristales", "Glass polishing"), price: 75, range: "$75–$125", durationMin: 45 },
+  { id: "ceramic-glass", name: L("Ceramic en cristales", "Glass ceramic coating"), price: 99, durationMin: 30 },
+  { id: "ceramic-wheels", name: L("Ceramic en rines (caras exteriores)", "Wheel face ceramic coating"), price: 149, durationMin: 45 },
+  { id: "ceramic-trim", name: L("Ceramic en plásticos exteriores", "Exterior trim ceramic coating"), price: 99, durationMin: 30 },
+  { id: "ceramic-leather", name: L("Ceramic en cuero interior", "Interior leather ceramic coating"), price: 149, durationMin: 45 },
   { id: "polish", name: L("Pulido de rayones / manchas", "Scratch / spot polish"), price: 75, from: true, durationMin: 45 },
 ];
 
@@ -127,6 +131,59 @@ export const SPECIALS: Addon[] = [
   { id: "sp-stains", name: L("Manchas difíciles", "Tough stains"), price: 40, from: true, durationMin: 30 },
   { id: "sp-bio", name: L("Vómito / orina / contaminación biológica", "Vomit / urine / biohazard"), price: 100, from: true, durationMin: 60 },
   { id: "sp-extreme", name: L("Interior extremadamente sucio", "Extremely dirty interior"), price: 75, from: true, durationMin: 60 },
+];
+
+/** Ceramic coating y realce de brillo: precio por tamaño, en el orden de PAINT_SIZES. */
+export const PAINT_SIZES: L[] = [L("Sedán", "Sedan"), L("SUV pequeño", "Small SUV"), L("SUV grande", "Large SUV"), L("Pickup", "Pickup"), L("Van", "Van")];
+export type PaintService = { id: string; name: L; tagline: L; prices: [number, number, number, number, number]; featured?: boolean; includes: L[] };
+export const PAINT_SERVICES: PaintService[] = [
+  {
+    id: "paint-enhancement",
+    name: L("Paint Enhancement", "Paint Enhancement"),
+    tagline: L("Realce de brillo. No es una corrección profunda.", "Gloss boost. Not a deep correction."),
+    prices: [179, 209, 239, 239, 279],
+    includes: [L("Pulido ligero para recuperar brillo y claridad", "Light polish to restore gloss and clarity")],
+  },
+  {
+    id: "coating-1y",
+    name: L("Ceramic Coating 1 año", "Ceramic Coating 1 year"),
+    tagline: L("Protección de entrada, sin corrección de pintura completa.", "Entry protection, without full paint correction."),
+    prices: [349, 399, 449, 449, 499],
+    includes: [
+      L("Lavado exterior profundo", "Deep exterior wash"),
+      L("Descontaminación química", "Chemical decontamination"),
+      L("Clay bar", "Clay bar"),
+      L("Preparación de pintura", "Paint preparation"),
+      L("Aplicación de ceramic coating", "Ceramic coating application"),
+      L("Protección de faros y calaveras, si el producto lo permite", "Headlight & taillight protection, if the product allows"),
+    ],
+  },
+  {
+    id: "coating-3y",
+    name: L("Ceramic Coating 3 años", "Ceramic Coating 3 years"),
+    tagline: L("Brillo y protección de larga duración.", "Long-lasting gloss and protection."),
+    prices: [499, 549, 599, 599, 649],
+    featured: true,
+    includes: [
+      L("Todo lo del paquete de 1 año", "Everything in the 1-year package"),
+      L("Pulido de realce de brillo", "Gloss enhancement polish"),
+      L("Ceramic coating de 3 años", "3-year ceramic coating"),
+      L("Inspección final", "Final inspection"),
+    ],
+  },
+  {
+    id: "coating-5y",
+    name: L("Ceramic Coating 5 años", "Ceramic Coating 5 years"),
+    tagline: L("Máximo valor, con corrección de pintura de un paso.", "Top tier, with one-step paint correction."),
+    prices: [699, 749, 799, 799, 899],
+    includes: [
+      L("Lavado y descontaminación completa", "Full wash and decontamination"),
+      L("Corrección de pintura de un paso", "One-step paint correction"),
+      L("Preparación con panel wipe", "Panel wipe preparation"),
+      L("Ceramic coating de 5 años", "5-year ceramic coating"),
+      L("Inspección final", "Final inspection"),
+    ],
+  },
 ];
 
 export const FLEET: { name: L; price: L }[] = [

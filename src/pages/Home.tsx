@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Hero, PromoBanner } from "../sections/Hero";
 import { Results, TrustBar } from "../sections/Results";
-import { Addons, CommercialPricing, Compare, Fleet, Membership, Pricing } from "../sections/Pricing";
+import { Addons, CommercialPricing, Compare, Fleet, Membership, PaintPricing, Pricing } from "../sections/Pricing";
 import { FAQ, FinalCTA, Guarantee, Process, Reviews, ServiceArea } from "../sections/Trust";
 import { useApp } from "../lib/store";
 import { useLang } from "../i18n";
@@ -22,15 +22,16 @@ export function Home({ openBooking = false }: { openBooking?: boolean }) {
     <>
       <Hero h1={page?.h1} />
       <PromoBanner />
-      <TrustBar />
-      <Results />
       <Pricing />
       <Compare />
+      <PaintPricing />
       <CommercialPricing />
       <Membership />
       <Addons />
       <Process />
       <Fleet />
+      <TrustBar />
+      <Results />
       <Reviews />
       <Guarantee />
       <ServiceArea />
