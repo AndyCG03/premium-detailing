@@ -12,8 +12,8 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 const input = "h-12 w-full rounded-lg border border-chrome-300/20 bg-navy-900 px-4 text-chrome-100 placeholder:text-chrome-500 focus:border-sky-400 focus:outline-none";
 
 // Tipo de vehículo de cada tamaño de PAINT_SIZES (la base de datos solo distingue 4)
-const SIZE_TYPE: VehicleType[] = ["sedan", "suv", "suv", "truck", "van"];
-const TYPE_SIZE: Record<VehicleType, number> = { sedan: 0, suv: 1, truck: 3, van: 4 };
+const SIZE_TYPE: VehicleType[] = ["sedan", "suv", "suv", "suv", "truck", "van"];
+const TYPE_SIZE: Record<VehicleType, number> = { sedan: 0, suv: 1, truck: 4, van: 5 };
 const OTHER = PAINT_SIZES.length; // "Otro": el cliente escribe qué carro es y el precio se cotiza
 const ADVICE = L("Aún no sé, quiero asesoría", "Not sure yet, I'd like advice");
 const ONLY_EXTRAS = L("Solo los extras elegidos", "Only the selected add-ons");
@@ -51,7 +51,7 @@ export function BookingWizard() {
   const type: VehicleType = SIZE_TYPE[size ?? 0] ?? "sedan"; // la base solo admite 4 tipos; con "Otro" vale lo escrito
   const groups: { label: L; items: { id: string; name: L; price: number; durationMin?: number }[] }[] = [
     { label: L("Paquetes", "Packages"), items: PLANS.map((p) => ({ id: p.id, name: L(p.name, p.name), price: p.promo?.[type] ?? p.prices[type], durationMin: p.durationMin })) },
-    { label: L("Ceramic coating y brillo", "Ceramic coating & gloss"), items: PAINT_SERVICES.map((p) => ({ id: p.id, name: p.name, price: p.prices[size ?? 0] ?? 0 })) },
+    { label: L("Ceramic coating y corrección de pinturas", "Ceramic coating & paint correction"), items: PAINT_SERVICES.map((p) => ({ id: p.id, name: p.name, price: p.prices[size ?? 0] ?? 0 })) },
     { label: L("Otros", "Other"), items: [
       { id: MAINTENANCE.id, name: L(MAINTENANCE.name, MAINTENANCE.name), price: MAINTENANCE.prices[type], durationMin: MAINTENANCE.durationMin },
       { id: "membership", name: MEMBERSHIP.name, price: MEMBERSHIP.prices[type], durationMin: MAINTENANCE.durationMin },
@@ -63,7 +63,9 @@ export function BookingWizard() {
   const service = groups.flatMap((g) => g.items).find((i) => i.id === serviceId);
   const extras = [...ADDONS, ...SPECIALS].filter((a) => preset.addonIds?.includes(a.id));
   const duration = (service?.durationMin ?? PLANS[0].durationMin) + extras.reduce((s, a) => s + a.durationMin, 0);
-  const subtotal = isOther ? 0 : (service?.price ?? 0) + extras.reduce((s, a) => s + a.price, 0);
+  // Sin precio de lista: otro vehículo, o un tamaño que ese servicio no tiene tarifado
+  const quote = isOther || (size !== null && PAINT_SERVICES.find((p) => p.id === serviceId)?.prices[size] === null);
+  const subtotal = quote ? 0 : (service?.price ?? 0) + extras.reduce((s, a) => s + a.price, 0);
   const carName = (es: boolean) => (isOther ? otherCar.trim() : size === null ? "" : es ? PAINT_SIZES[size].es : tr(PAINT_SIZES[size]));
 
   useEffect(() => {
@@ -98,7 +100,7 @@ export function BookingWizard() {
       addons: extras.map((e) => ({ id: e.id, name: e.name.es, price: e.price })), // el backoffice se muestra en español
       condition: "normal", address: address.trim(), zip: zipFrom(address.trim()),
       customer: { name: name.trim(), phone: "Por WhatsApp", email: "", smsOptIn: false },
-      notes: `Solicitud enviada por WhatsApp desde el sitio.${isOther ? " Precio por cotizar." : ""}`, subtotal, depositAmount: 0,
+      notes: `Solicitud enviada por WhatsApp desde el sitio.${quote ? " Precio por cotizar." : ""}`, subtotal, depositAmount: 0,
     }).catch(() => setSaveError(true));
   }
 
@@ -177,8 +179,8 @@ export function BookingWizard() {
             {!sent && (
               <div className="flex items-center justify-between gap-4 border-t border-chrome-300/10 bg-navy-950/60 px-5 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
                 <div>
-                  <p className="text-xs text-chrome-500">{isOther ? tr("Precio", "Price") : tr("Desde", "From")}</p>
-                  <p className="font-display text-2xl font-bold">{isOther ? tr("A cotizar", "Quote") : from}</p>
+                  <p className="text-xs text-chrome-500">{quote ? tr("Precio", "Price") : tr("Desde", "From")}</p>
+                  <p className="font-display text-2xl font-bold">{quote ? tr("A cotizar", "Quote") : from}</p>
                 </div>
                 {complete ? (
                   <a href={waHref(message)} target="_blank" rel="noreferrer" onClick={send} className={action}><MessageCircle size={18} />{tr("Enviar por WhatsApp", "Send on WhatsApp")}</a>
