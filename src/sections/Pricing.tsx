@@ -2,7 +2,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, ChevronDown, Clock, Minus, Plus, Sparkles, Truck } from "lucide-react";
 import { BookButton, Reveal, SectionHead, Sparkle, VehicleSelector } from "../components/ui";
-import { ADDONS, COMMERCIAL_PLANS, FLEET, MAINTENANCE, MEMBERSHIP, SINGLE_SERVICES, SPECIALS, duration, money, type Addon } from "../data/services";
+import { ADDONS, COMMERCIAL_PLANS, FLEET, MAINTENANCE, MEMBERSHIP, PAINT_SERVICES, PAINT_SIZES, SINGLE_SERVICES, SPECIALS, duration, money, type Addon } from "../data/services";
 import { planPrice, useApp } from "../lib/store";
 import { waHref } from "../config/business";
 import { L, useLang } from "../i18n";
@@ -149,6 +149,43 @@ export function Compare() {
             </tbody>
           </table>
         </Reveal>
+      </div>
+    </section>
+  );
+}
+
+export function PaintPricing() {
+  const { tr } = useLang();
+  const { openBooking } = useApp();
+  const [size, setSize] = useState(0);
+  return (
+    <section id="ceramic" className="section pt-0">
+      <div className="container-p">
+        <SectionHead eyebrow={tr("Protección de pintura", "Paint protection")} title={tr("Ceramic coating y brillo", "Ceramic coating & gloss")}
+          sub={tr("Elige el tamaño de tu vehículo para ver el precio.", "Pick your vehicle size to see the price.")} />
+        <div role="radiogroup" aria-label={tr("Tamaño del vehículo", "Vehicle size")} className="mb-8 flex flex-wrap gap-2">
+          {PAINT_SIZES.map((label, i) => (
+            <button key={label.en} role="radio" aria-checked={size === i} onClick={() => setSize(i)}
+              className={`h-11 rounded-lg border px-4 font-display text-[15px] font-semibold uppercase tracking-wide transition-colors ${size === i ? "border-sky-400 bg-sky-400 text-navy-950" : "border-chrome-300/20 text-chrome-300 hover:text-chrome-100"}`}>{tr(label)}</button>
+          ))}
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {PAINT_SERVICES.map((p) => (
+            <Reveal key={p.id} y={0} className="h-full">
+              <article className={`flex h-full flex-col rounded-2xl border border-chrome-300/15 p-5 sm:p-6 ${p.featured ? "bg-gradient-to-b from-navy-700 to-navy-800 glow" : "card"}`}>
+                <p className="eyebrow min-h-5">{p.featured ? tr("Recomendado", "Recommended") : null}</p>
+                <h3 className="mt-2 font-display text-2xl font-bold uppercase">{tr(p.name)}</h3>
+                <p className="mt-2 text-sm text-chrome-500">{tr(p.tagline)}</p>
+                <p className="mt-4 font-display text-5xl font-extrabold tabular-nums text-sky-300">{money(p.prices[size])}</p>
+                <ul className="mt-5 flex-1 space-y-2.5 text-[15px] text-chrome-300">
+                  {p.includes.map((it) => <li key={it.en} className="flex gap-2"><Check size={18} className="mt-0.5 shrink-0 text-sky-400" />{tr(it)}</li>)}
+                </ul>
+                <button onClick={() => openBooking({ planId: p.id, size })} className="cut shine mt-6 h-12 w-full bg-sky-400 font-semibold text-navy-950">{tr("Reservar", "Book")}</button>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+        <p className="mt-6 text-sm text-chrome-500">{tr("El estado de la pintura puede modificar el presupuesto.", "Paint condition may change the quote.")}</p>
       </div>
     </section>
   );

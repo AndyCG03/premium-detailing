@@ -58,6 +58,9 @@ function Login({ onIn }: { onIn: () => void }) {
   );
 }
 
+/** Dirección con código postal, sin repetirlo ni mostrar el "00000" de las reservas que no lo traen. */
+const fullAddress = (b: { address: string; zip: string }) => (b.zip === "00000" || b.address.includes(b.zip) ? b.address : `${b.address}, ${b.zip}`);
+
 export function AdminApp() {
   const { state, setState } = useAuth();
   const nav = useNavigate();
@@ -153,8 +156,8 @@ function BookingCard({ b, onChange }: { b: Booking; onChange?: () => void }) {
       </button>
       {open && (
         <div className="mt-4 space-y-3 border-t border-chrome-300/10 pt-4 text-sm">
-          <p><a className="text-sky-300" href={`tel:${b.customer.phone}`}>{b.customer.phone}</a>{b.customer.email && <> · <a className="text-sky-300" href={`mailto:${b.customer.email}`}>{b.customer.email}</a></>}</p>
-          <p className="text-chrome-300">{b.address}, {b.zip} · <a className="text-sky-300" target="_blank" rel="noreferrer" href={`https://maps.google.com/?q=${encodeURIComponent(b.address + " " + b.zip)}`}>Abrir mapa</a></p>
+          <p>{/\d/.test(b.customer.phone) ? <a className="text-sky-300" href={`tel:${b.customer.phone}`}>{b.customer.phone}</a> : b.customer.phone}{b.customer.email && <> · <a className="text-sky-300" href={`mailto:${b.customer.email}`}>{b.customer.email}</a></>}</p>
+          <p className="text-chrome-300">{fullAddress(b)} · <a className="text-sky-300" target="_blank" rel="noreferrer" href={`https://maps.google.com/?q=${encodeURIComponent(fullAddress(b))}`}>Abrir mapa</a></p>
           <p className="text-chrome-300">{[b.vehicle.make, b.vehicle.model, b.vehicle.year].filter(Boolean).join(" ") || "Vehículo sin detalle"} · Condición: {b.condition}</p>
           {b.addons.length > 0 && <p className="text-chrome-300">Extras: {b.addons.map((a) => a.name).join(", ")}</p>}
           {b.notes && <p className="text-chrome-300">Notas del cliente: {b.notes}</p>}

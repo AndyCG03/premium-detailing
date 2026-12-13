@@ -17,7 +17,7 @@ export function Hero({ h1, subtitle }: { h1?: string; subtitle?: string } = {}) 
   const words = HERO.lines[lang];
 
   return (
-    <section className="relative overflow-hidden pt-20 pb-14 sm:pt-24 lg:min-h-[100svh] lg:pt-32">
+    <section className="relative overflow-hidden pt-20 pb-4 sm:pt-24 lg:pt-32">
       {/* fondo */}
       <div className="hex-grid absolute inset-0 opacity-40 [mask-image:radial-gradient(ellipse_at_center,#000_30%,transparent_75%)]" />
       <div className="absolute -top-40 left-1/2 h-[720px] w-[720px] -translate-x-1/2 rounded-full bg-electric/20 blur-[120px]" />
