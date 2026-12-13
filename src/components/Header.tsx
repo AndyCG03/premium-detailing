@@ -38,25 +38,25 @@ export function Header() {
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${scrolled ? "bg-navy-950/85 backdrop-blur-xl border-b border-chrome-300/10 shadow-[0_8px_30px_-12px_rgba(0,0,0,.6)]" : "border-b border-transparent"}`}
       >
-        <div className="container-p flex h-16 items-center justify-between lg:h-20">
+        <div className="container-p flex h-16 items-center justify-between gap-4 lg:h-20">
           <Link to={homePath(lang)} aria-label={tr("Inicio", "Home")}><Logo size={42} /></Link>
-          <nav className="hidden items-center gap-4 xl:gap-6 lg:flex">
+          <nav className="hidden items-center gap-5 2xl:gap-4 xl:flex">
             {NAV.map(([l, h]) => (
               <a key={h} href={href(h)} className="text-sm font-medium text-chrome-300 transition-colors hover:text-sky-300">{tr(l)}</a>
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <a href={telHref} className="hidden items-center gap-2 px-3 text-sm font-semibold text-chrome-100 hover:text-sky-300 xl:flex"><Phone size={16} /> {BUSINESS.phoneDisplay}</a>
+            <a href={telHref} aria-label={`${tr("Llamar", "Call")} ${BUSINESS.phoneDisplay}`} title={BUSINESS.phoneDisplay} className="hidden h-10 min-w-10 items-center justify-center gap-2 text-sm font-semibold text-chrome-100 hover:text-sky-300 sm:flex 2xl:px-3"><Phone size={16} /> <span className="hidden whitespace-nowrap 2xl:inline">{BUSINESS.phoneDisplay}</span></a>
             <LangSwitch />
             <span className="hidden sm:block"><BookButton size="sm">{tr("Reservar", "Book now")}</BookButton></span>
-            <button className="grid h-10 w-10 place-items-center rounded-lg border border-chrome-300/20 bg-navy-900/70 lg:hidden" onClick={() => setOpen(true)} aria-label={tr("Abrir menú", "Open menu")}><Menu size={18} /></button>
+            <button className="grid h-10 w-10 place-items-center rounded-lg border border-chrome-300/20 bg-navy-900/70 xl:hidden" onClick={() => setOpen(true)} aria-label={tr("Abrir menú", "Open menu")}><Menu size={18} /></button>
           </div>
         </div>
       </header>
 
       <AnimatePresence>
         {open && (
-          <motion.div className="fixed inset-0 z-50 bg-navy-950/98 backdrop-blur-xl lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div className="fixed inset-0 z-50 bg-navy-950/98 backdrop-blur-xl xl:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="container-p flex h-16 items-center justify-between">
               <Logo size={42} />
               <div className="flex items-center gap-2">

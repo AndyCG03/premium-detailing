@@ -28,7 +28,7 @@ export function Hero({ h1, subtitle }: { h1?: string; subtitle?: string } = {}) 
           <motion.h1 className="eyebrow flex items-center gap-2" initial={{ opacity: 0 }} animate={go ? { opacity: 1 } : undefined} transition={{ delay: 0.2 }}>
             <MapPin size={14} className="shrink-0" /> {h1 ?? `${tr("Detailing móvil", "Mobile detailing")} · ${BUSINESS.city}`}
           </motion.h1>
-          <p role="presentation" className="h-display mt-3 text-[clamp(1.65rem,6.8vw,2.5rem)] sm:text-[44px] lg:text-[54px] xl:text-[60px]">
+          <p role="presentation" className="h-display mt-3 text-[clamp(1.65rem,6.8vw,2.5rem)] sm:text-[44px] lg:text-[46px] xl:text-[60px]">
             {words.map((w, i) => (
               <span key={lang + w} className="block overflow-hidden pb-1">
                 <motion.span className={`block ${i === 2 ? "text-sky-400" : "metal-text"}`}
